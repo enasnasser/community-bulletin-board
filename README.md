@@ -26,6 +26,8 @@ Neighborhood residents often struggle with scattered local information and misse
 
 
 
+\- \*\*User Authentication:\*\* Secure account creation (`Sign Up`) and login (`Login`) powered by Firebase Authentication.
+
 \- \*\*Categorized Bulletin Board:\*\* Browse posts organized into four main categories:
 
 &#x20; - `News`
@@ -34,15 +36,15 @@ Neighborhood residents often struggle with scattered local information and misse
 
 &#x20; - `Announcements`
 
-&#x20; - `Lost \\\& Found`
+&#x20; - `Lost \& Found`
 
-\- \*\*Search \& Filter:\*\* Quickly find relevant neighborhood posts using real-time search and category filtering.
+\- \*\*Search \& Category Filtering:\*\* Quickly find relevant neighborhood posts using real-time search (`Search Announcements`) and category filtering (`Category Filtering`).
 
-\- \*\*Announcement Management (CRUD):\*\* Create new announcements, view full announcement details, and edit or delete your own posts.
+\- \*\*Announcement Management (CRUD):\*\* Create new announcements (`Add Announcement`), view full announcement details (`View Announcement Details`), and edit (`Edit Announcement`) or delete (`Delete Announcement`) your own posts.
 
-\- \*\*Updates Feed:\*\* Stay up to date with the latest community updates and add new announcements directly.
+\- \*\*Latest Updates Feed:\*\* Stay up to date with the latest community updates (`Latest Updates`) and add new announcements directly.
 
-\- \*\*User Profile \& Authentication:\*\* Manage account details, view personal announcements (`My Announcements`), edit profile information (`Edit Profile`), and access app info or log out.
+\- \*\*User Profile Management:\*\* View personal announcements (`My Announcements`), edit profile information (`Profile Editing`), access app info (\*About the App\*), or log out.
 
 
 
@@ -53,6 +55,8 @@ Neighborhood residents often struggle with scattered local information and misse
 \## 📱 App Screens \& Navigation
 
 
+
+\- \*\*Login \& Sign Up:\*\* User authentication screens for signing in or creating a new account.
 
 \- \*\*Bottom Navigation Bar:\*\* Quick access to \*\*Home\*\*, \*\*Updates\*\*, and \*\*Profile\*\*.
 
@@ -104,7 +108,9 @@ Neighborhood residents often struggle with scattered local information and misse
 
 \- \*\*Frontend:\*\* Flutter \& Dart
 
-\- \*\*Backend \& Authentication:\*\* \*(Add database/auth service used, e.g., Firebase)\*
+\- \*\*Database:\*\* Firebase Cloud Firestore
+
+\- \*\*Authentication:\*\* Firebase Authentication
 
 \- \*\*Version Control:\*\* Git \& GitHub
 
