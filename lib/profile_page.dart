@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'edit_profile.dart';
 import 'my_announcments.dart';
+import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -33,7 +35,45 @@ class _ProfilePageState extends State<ProfilePage> {
       );
     }
   }
+Future<void> logout() async {
+  final confirm = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Log Out'),
+      content: const Text('Are you sure you want to log out?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Log Out'),
+        ),
+      ],
+    ),
+  );
 
+  if (confirm != true || !mounted) return;
+
+  try {
+    await FirebaseAuth.instance.signOut();
+
+    if (!mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginPage(),
+      ),
+      (route) => false,
+    );
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Logout failed: $e')),
+    );
+  }
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -94,16 +134,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 );
               },
             ),
-            ProfileOption(
-              icon: Icons.logout,
-              title: 'Log Out',
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Logout will be available soon.'),
-                  ),
-                );
-              },
+           ProfileOption(
+             icon: Icons.logout,
+             title: 'Log Out',
+             onTap: logout,
             ),
           ],
         ),
