@@ -179,26 +179,16 @@ class _MyAnnouncementsPageState extends State<MyAnnouncementsPage> {
                           Icons.edit_outlined,
                           color: Colors.teal,
                         ),
-                        onPressed: () async {
-                          final result = await Navigator.push(
+                        onPressed: () {
+                          Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  EditAnnouncementPage(
+                              builder: (context) => EditAnnouncementPage(
                                 announcement: displayItem,
+                                documentId: document.id,
                               ),
                             ),
                           );
-
-                          if (result != null && mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Editing will be connected to the database next.',
-                                ),
-                              ),
-                            );
-                          }
                         },
                       ),
                       IconButton(

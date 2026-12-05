@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class EditAnnouncementPage extends StatefulWidget {
   final Map<String, dynamic> announcement;
+  final String documentId;
 
   const EditAnnouncementPage({
     super.key,
     required this.announcement,
+    required this.documentId,
   });
 
   @override
-  State<EditAnnouncementPage> createState() => _EditAnnouncementPageState();
+  State<EditAnnouncementPage> createState() =>
+      _EditAnnouncementPageState();
 }
 
 class _EditAnnouncementPageState extends State<EditAnnouncementPage> {
@@ -25,24 +29,46 @@ class _EditAnnouncementPageState extends State<EditAnnouncementPage> {
   ];
 
   late String selectedCategory;
+  late DateTime selectedDate;
+  bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
 
     titleController = TextEditingController(
-      text: widget.announcement['title'],
+      text: widget.announcement['title'] ?? '',
     );
 
     descriptionController = TextEditingController(
-      text: widget.announcement['description'],
+      text: widget.announcement['description'] ?? '',
     );
+
+    final rawDate = widget.announcement['date'];
+
+    if (rawDate is Timestamp) {
+      selectedDate = rawDate.toDate();
+    } else if (rawDate is String) {
+      final parts = rawDate.split('/');
+      if (parts.length == 3) {
+        selectedDate = DateTime(
+          int.parse(parts[2]),
+          int.parse(parts[1]),
+          int.parse(parts[0]),
+        );
+      } else {
+        selectedDate = DateTime.now();
+      }
+    } else {
+      selectedDate = DateTime.now();
+    }
 
     dateController = TextEditingController(
-      text: widget.announcement['date'],
+      text: formatDate(selectedDate),
     );
 
-    selectedCategory = widget.announcement['category'];
+    selectedCategory =
+        widget.announcement['category'] ?? 'Announcement';
   }
 
   @override
@@ -53,42 +79,27 @@ class _EditAnnouncementPageState extends State<EditAnnouncementPage> {
     super.dispose();
   }
 
+  String formatDate(DateTime date) {
+    return '${date.day}/${date.month}/${date.year}';
+  }
+
   Future<void> selectDate() async {
     final pickedDate = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
 
     if (pickedDate != null) {
       setState(() {
-        dateController.text =
-            '${_monthName(pickedDate.month)} ${pickedDate.day}, ${pickedDate.year}';
+        selectedDate = pickedDate;
+        dateController.text = formatDate(pickedDate);
       });
     }
   }
 
-  String _monthName(int month) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December'
-    ];
-
-    return months[month - 1];
-  }
-
-  void saveChanges() {
+  Future<void> saveChanges() async {
     if (titleController.text.trim().isEmpty ||
         descriptionController.text.trim().isEmpty ||
         dateController.text.trim().isEmpty) {
@@ -100,12 +111,33 @@ class _EditAnnouncementPageState extends State<EditAnnouncementPage> {
       return;
     }
 
-    Navigator.pop(context, {
-      'title': titleController.text.trim(),
-      'category': selectedCategory,
-      'description': descriptionController.text.trim(),
-      'date': dateController.text.trim(),
-    });
+    setState(() => isLoading = true);
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('announcements')
+          .doc(widget.documentId)
+          .update({
+        'title': titleController.text.trim(),
+        'category': selectedCategory,
+        'description': descriptionController.text.trim(),
+        'date': Timestamp.fromDate(selectedDate),
+      });
+
+      if (!mounted) return;
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
   }
 
   @override
@@ -178,13 +210,17 @@ class _EditAnnouncementPageState extends State<EditAnnouncementPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: saveChanges,
+                onPressed: isLoading ? null : saveChanges,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.all(15),
                 ),
-                child: const Text('Save Changes'),
+                child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    : const Text('Save Changes'),
               ),
             ),
           ],
