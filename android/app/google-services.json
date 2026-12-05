@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "421612308479",
+    "project_id": "community-bulletin-board-11846",
+    "storage_bucket": "community-bulletin-board-11846.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:421612308479:android:bb4335dff8ac3e97a549ca",
+        "android_client_info": {
+          "package_name": "com.example.community_bulletin_board"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTZfr3MrxVV8_ujcypdHLfB8WCcunixFg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

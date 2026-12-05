@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'edit_profile.dart';
+import 'my_announcments.dart';
+
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  String name = 'Community Member';
+  String email = 'member@email.com';
+  Future<void> editProfile() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfilePage(
+          currentName: name,
+          currentEmail: email,
+        ),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        name = result['name'];
+        email = result['email'];
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully!')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Profile'),
+        backgroundColor: Colors.teal,
+        foregroundColor: Colors.white,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            const CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.teal,
+              child: Icon(Icons.person, size: 55, color: Colors.white),
+            ),
+            const SizedBox(height: 15),
+            Text(
+              name,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              email,
+              style: const TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 30),
+            ProfileOption(
+              icon: Icons.campaign,
+              title: 'My Announcements',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MyAnnouncementsPage(),
+                  ),
+                );
+              },
+            ),
+            ProfileOption(
+              icon: Icons.edit,
+              title: 'Edit Profile',
+              onTap: editProfile,
+            ),
+            ProfileOption(
+              icon: Icons.info_outline,
+              title: 'About the App',
+              onTap: () {
+                showAboutDialog(
+                  context: context,
+                  applicationName: 'Community Bulletin Board',
+                  applicationVersion: '1.0.0',
+                  applicationLegalese: 'A community sharing app',
+                );
+              },
+            ),
+            ProfileOption(
+              icon: Icons.logout,
+              title: 'Log Out',
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Logout will be available soon.'),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProfileOption extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  const ProfileOption({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: Icon(icon, color: Colors.teal),
+        title: Text(title),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+}
