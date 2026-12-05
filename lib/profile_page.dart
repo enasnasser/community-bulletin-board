@@ -6,13 +6,25 @@ import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  String name = 'Community Member';
-  String email = 'member@email.com';
+  late String name;
+  late String email;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    name = user?.displayName ?? 'Community Member';
+    email = user?.email ?? '';
+  }
+
   Future<void> editProfile() async {
     final result = await Navigator.push(
       context,
@@ -25,55 +37,74 @@ class _ProfilePageState extends State<ProfilePage> {
     );
 
     if (result != null && mounted) {
-      setState(() {
-        name = result['name'];
-        email = result['email'];
-      });
+      try {
+        final user = FirebaseAuth.instance.currentUser;
 
+        await user?.updateDisplayName(result['name']);
+        await user?.reload();
+
+        final updatedUser = FirebaseAuth.instance.currentUser;
+
+        if (!mounted) return;
+
+        setState(() {
+          name = updatedUser?.displayName ?? result['name'];
+          email = updatedUser?.email ?? '';
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile updated successfully!'),
+          ),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Update failed: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Log Out'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LoginPage(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully!')),
+        SnackBar(content: Text('Logout failed: $e')),
       );
     }
   }
-Future<void> logout() async {
-  final confirm = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Log Out'),
-      content: const Text('Are you sure you want to log out?'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Log Out'),
-        ),
-      ],
-    ),
-  );
 
-  if (confirm != true || !mounted) return;
-
-  try {
-    await FirebaseAuth.instance.signOut();
-
-    if (!mounted) return;
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const LoginPage(),
-      ),
-      (route) => false,
-    );
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Logout failed: $e')),
-    );
-  }
-}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,10 +165,10 @@ Future<void> logout() async {
                 );
               },
             ),
-           ProfileOption(
-             icon: Icons.logout,
-             title: 'Log Out',
-             onTap: logout,
+            ProfileOption(
+              icon: Icons.logout,
+              title: 'Log Out',
+              onTap: logout,
             ),
           ],
         ),
