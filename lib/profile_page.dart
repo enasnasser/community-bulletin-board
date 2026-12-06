@@ -25,45 +25,67 @@ class _ProfilePageState extends State<ProfilePage> {
     email = user?.email ?? '';
   }
 
-  Future<void> editProfile() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EditProfilePage(
-          currentName: name,
-          currentEmail: email,
-        ),
-      ),
-    );
+ Future<void> editProfile() async {
+   final result = await Navigator.push(
+     context,
+     MaterialPageRoute(
+       builder: (context) => EditProfilePage(
+         currentName: name,
+         currentEmail: email,
+       ),
+     ),
+   );
 
-    if (result != null && mounted) {
-      try {
-        final user = FirebaseAuth.instance.currentUser;
+   if (result == null || !mounted) return;
 
-        await user?.updateDisplayName(result['name']);
-        await user?.reload();
+   try {
+     final user = FirebaseAuth.instance.currentUser;
 
-        final updatedUser = FirebaseAuth.instance.currentUser;
+     if (user == null) return;
 
-        if (!mounted) return;
+     final newName = result['name'].toString().trim();
+     final newEmail = result['email'].toString().trim();
 
-        setState(() {
-          name = updatedUser?.displayName ?? result['name'];
-          email = updatedUser?.email ?? '';
-        });
+     bool emailChanged = newEmail != email;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile updated successfully!'),
-          ),
-        );
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Update failed: $e')),
-        );
-      }
-    }
-  }
+     // Update display name in Firebase
+     if (newName != name) {
+       await user.updateDisplayName(newName);
+     }
+
+     // Send verification email if the email address changed
+     if (emailChanged) {
+       await user.verifyBeforeUpdateEmail(newEmail);
+     }
+
+     await user.reload();
+
+     final updatedUser = FirebaseAuth.instance.currentUser;
+
+     if (!mounted) return;
+
+     setState(() {
+       name = updatedUser?.displayName ?? newName;
+       email = updatedUser?.email ?? email;
+     });
+
+     ScaffoldMessenger.of(context).showSnackBar(
+       SnackBar(
+         content: Text(
+           emailChanged
+               ? 'Name updated. Please verify your new email address.'
+               : 'Profile updated successfully!',
+         ),
+       ),
+     );
+   } catch (e) {
+     if (!mounted) return;
+
+     ScaffoldMessenger.of(context).showSnackBar(
+       SnackBar(content: Text('Update failed: $e')),
+     );
+   }
+ }
 
   Future<void> logout() async {
     final confirm = await showDialog<bool>(

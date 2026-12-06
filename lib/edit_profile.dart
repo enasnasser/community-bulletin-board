@@ -41,6 +41,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
       return;
     }
 
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$')
+        .hasMatch(emailController.text.trim())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid email address')),
+      );
+      return;
+    }
+
     Navigator.pop(context, {
       'name': nameController.text.trim(),
       'email': emailController.text.trim(),
